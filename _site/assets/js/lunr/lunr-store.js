@@ -646,4 +646,10 @@ var store = [{
         "tags": ["FastViT","PilotNet","Waypoint Prediction","Bird's Eye View","Inverse Perspective Mapping","Trajectory Prediction","Imitation Learning","CARLA Simulator","Dataset","Path Tracking","Robustez"],
         "url": "/weekly%20log/wee108/",
         "teaser": null
+      },{
+        "title": "Week 109: Prueba de predicción de waypoints con FastViT",
+        "excerpt":"Entrenamiento FastViT – Predicción de waypoints y conducción autónoma Se realizó un nuevo entrenamiento de FastViT-SA12 para predecir 10 waypoints futuros a partir de imágenes RGB transformadas a vista cenital (BEV) mediante IPM. El modelo predice una trayectoria de hasta 20 metros por delante del vehículo, con puntos separados cada...","categories": ["Weekly Log"],
+        "tags": ["FastViT","PilotNet","Waypoint Prediction","Bird's Eye View","Inverse Perspective Mapping","Trajectory Prediction","Imitation Learning","CARLA Simulator","Dataset","Path Tracking","Robustez"],
+        "url": "/weekly%20log/week109/",
+        "teaser": null
       }]
