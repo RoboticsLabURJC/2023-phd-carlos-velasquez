@@ -652,4 +652,10 @@ var store = [{
         "tags": ["FastViT","PilotNet","Waypoint Prediction","Bird's Eye View","Inverse Perspective Mapping","Trajectory Prediction","Imitation Learning","CARLA Simulator","Dataset","Path Tracking","Robustez"],
         "url": "/weekly%20log/week109/",
         "teaser": null
+      },{
+        "title": "Week 110: FastViT-SA12 en BehaviorMetrics: control directo y predicción de waypoints",
+        "excerpt":"Durante esta semana se integraron en BehaviorMetrics dos modelos basados en FastViT-SA12, entrenados con el nuevo dataset CARLA_Nominal_Cam24_v2b. El primero predice directamente los comandos de conducción y el segundo predice waypoints que se utilizan como referencia para el controlador Pure Pursuit. Nuevo dataset Cam24_v2b El dataset se obtuvo mediante la...","categories": ["Weekly Log"],
+        "tags": ["FastViT","End-to-End","Waypoint Prediction","Bird's Eye View","IPM","Pure Pursuit","Imitation Learning","CARLA Simulator","BehaviorMetrics","Dataset"],
+        "url": "/weekly%20log/week110/",
+        "teaser": null
       }]
