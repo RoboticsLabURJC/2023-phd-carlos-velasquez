@@ -9,8 +9,8 @@
   <head>
     <meta charset="utf-8">
 
-<!-- begin _includes/seo.html --><title>Week 110: FastViT-SA12 en BehaviorMetrics: control directo y predicción de waypoints - Robotics Lab URJC</title>
-<meta name="description" content="Durante esta semana se integraron en BehaviorMetrics dos modelos basados en FastViT-SA12, entrenados con el nuevo dataset CARLA_Nominal_Cam24_v2b. El primero predice directamente los comandos de conducción y el segundo predice waypoints que se utilizan como referencia para el controlador Pure Pursuit.">
+<!-- begin _includes/seo.html --><title>Week 110: Mejora del dataset y conducción autónoma mediante predicción de waypoints - Robotics Lab URJC</title>
+<meta name="description" content="Mejoras en el dataset y la predicción de waypoints">
 
 
   <meta name="author" content="Carlos Velásquez">
@@ -22,11 +22,11 @@
 <meta property="og:type" content="article">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Robotics Lab URJC">
-<meta property="og:title" content="Week 110: FastViT-SA12 en BehaviorMetrics: control directo y predicción de waypoints">
+<meta property="og:title" content="Week 110: Mejora del dataset y conducción autónoma mediante predicción de waypoints">
 <meta property="og:url" content="http://localhost:4000/weekly%20log/week110/">
 
 
-  <meta property="og:description" content="Durante esta semana se integraron en BehaviorMetrics dos modelos basados en FastViT-SA12, entrenados con el nuevo dataset CARLA_Nominal_Cam24_v2b. El primero predice directamente los comandos de conducción y el segundo predice waypoints que se utilizan como referencia para el controlador Pure Pursuit.">
+  <meta property="og:description" content="Mejoras en el dataset y la predicción de waypoints">
 
 
 
@@ -280,8 +280,8 @@
 
 
   <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
-    <meta itemprop="headline" content="Week 110: FastViT-SA12 en BehaviorMetrics: control directo y predicción de waypoints">
-    <meta itemprop="description" content="Durante esta semana se integraron en BehaviorMetrics dos modelos basados en FastViT-SA12, entrenados con el nuevo dataset CARLA_Nominal_Cam24_v2b. El primero predice directamente los comandos de conducción y el segundo predice waypoints que se utilizan como referencia para el controlador Pure Pursuit.">
+    <meta itemprop="headline" content="Week 110: Mejora del dataset y conducción autónoma mediante predicción de waypoints">
+    <meta itemprop="description" content="Mejoras en el dataset y la predicción de waypoints">
     <meta itemprop="datePublished" content="2026-12-08T00:00:00-05:00">
     
 
@@ -289,7 +289,7 @@
       
         <header>
           <h1 id="page-title" class="page__title p-name" itemprop="headline">
-            <a href="http://localhost:4000/weekly%20log/week110/" class="u-url" itemprop="url">Week 110: FastViT-SA12 en BehaviorMetrics: control directo y predicción de waypoints
+            <a href="http://localhost:4000/weekly%20log/week110/" class="u-url" itemprop="url">Week 110: Mejora del dataset y conducción autónoma mediante predicción de waypoints
 </a>
           </h1>
           
@@ -306,7 +306,7 @@
       <span class="page__meta-readtime">
         <i class="far fa-clock" aria-hidden="true"></i>
         
-          2 minute read
+          4 minute read
         
       </span>
     
@@ -318,251 +318,327 @@
 
       <section class="page__content e-content" itemprop="text">
         
-        <p>Durante esta semana se integraron en BehaviorMetrics dos modelos basados en FastViT-SA12, entrenados con el nuevo dataset CARLA_Nominal_Cam24_v2b. El primero predice directamente los comandos de conducción y el segundo predice waypoints que se utilizan como referencia para el controlador Pure Pursuit.</p>
+        <h3 id="mejoras-en-el-dataset-y-la-predicción-de-waypoints">Mejoras en el dataset y la predicción de waypoints</h3>
 
-<h2 id="nuevo-dataset-cam24_v2b">Nuevo dataset Cam24_v2b</h2>
+<p>El objetivo principal de esta semana era conseguir que los modelos completaran el circuito exterior de Town02 y, posteriormente, evaluar su robustez ante diferentes condiciones de conducción.</p>
 
-<p>El dataset se obtuvo mediante la recaptura de las imágenes de Cam24_v1, conservando las posiciones del vehículo y los comandos registrados durante la conducción humana.</p>
+<p>Para ello, retomé algunas ideas de los trabajos de Daniel y Mateus.</p>
 
-<p>Se modificó el pitch de la cámara de 0° a −15° para mejorar la visibilidad de la carretera y de los waypoints cercanos al vehículo.</p>
+<p>Del trabajo de Mateus tomé principalmente la idea de que no necesariamente se necesita un dataset muy grande para obtener buenos resultados, sino que también es importante la calidad, diversidad y distribución de las muestras.</p>
 
-<table>
-  <thead>
-    <tr>
-      <th>Parámetro</th>
-      <th style="text-align: right">Cam24_v1</th>
-      <th style="text-align: right">Cam24_v2b</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Resolución RGB</td>
-      <td style="text-align: right">800 × 600</td>
-      <td style="text-align: right">800 × 600</td>
-    </tr>
-    <tr>
-      <td>Altura</td>
-      <td style="text-align: right">2,4 m</td>
-      <td style="text-align: right">2,4 m</td>
-    </tr>
-    <tr>
-      <td>Posición X</td>
-      <td style="text-align: right">1,3 m</td>
-      <td style="text-align: right">1,3 m</td>
-    </tr>
-    <tr>
-      <td>Pitch</td>
-      <td style="text-align: right">0°</td>
-      <td style="text-align: right">−15°</td>
-    </tr>
-    <tr>
-      <td>FOV</td>
-      <td style="text-align: right">90°</td>
-      <td style="text-align: right">90°</td>
-    </tr>
-  </tbody>
-</table>
+<p>Partiendo de las 122.323 imágenes de entrenamiento, se realizó una selección progresiva hasta obtener un conjunto de 34.488 imágenes, lo que supone una reducción del 71,8 %.</p>
 
-<p>El nuevo dataset contiene 152.954 imágenes correspondientes a 697 recorridos en Town01, Town03, Town04, Town05, Town06 y Town07. Town02 se reservó para las pruebas de generalización.</p>
-
-<h2 id="diferencias-entre-los-entrenamientos">Diferencias entre los entrenamientos</h2>
-
-<p>Ambos modelos utilizan FastViT-SA12 con pesos iniciales de ImageNet, imágenes de entrada de 256 × 256 píxeles y un muestreo ponderado basado en cinco clases de steering.</p>
+<p>Durante este proceso se redujeron las muestras redundantes, especialmente en las rectas, se priorizaron situaciones de seguimiento de carril y se buscó un mayor equilibrio entre curvas a izquierda y derecha.</p>
 
 <table>
   <thead>
     <tr>
-      <th>Característica</th>
-      <th>E01</th>
-      <th>E03</th>
+      <th style="text-align: left">Característica</th>
+      <th style="text-align: right">Nuevo dataset</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>Entrada</td>
-      <td>RGB</td>
-      <td>BEV mediante IPM</td>
+      <td style="text-align: left">Imágenes iniciales de entrenamiento</td>
+      <td style="text-align: right">122.323</td>
     </tr>
     <tr>
-      <td>Salida</td>
-      <td>Steering y throttle</td>
-      <td>9 waypoints XY</td>
+      <td style="text-align: left">Imágenes seleccionadas</td>
+      <td style="text-align: right">34.488</td>
     </tr>
     <tr>
-      <td>Imágenes train</td>
-      <td>122.323</td>
-      <td>103.066</td>
+      <td style="text-align: left">Reducción del dataset</td>
+      <td style="text-align: right">71,8 %</td>
     </tr>
     <tr>
-      <td>Imágenes validation</td>
-      <td>30.631</td>
-      <td>25.748</td>
+      <td style="text-align: left">Mapas de entrenamiento</td>
+      <td style="text-align: right">6</td>
     </tr>
     <tr>
-      <td>Normalización</td>
-      <td>ImageNet</td>
-      <td>ImageNet</td>
+      <td style="text-align: left">Rectas</td>
+      <td style="text-align: right">29,4 %</td>
     </tr>
     <tr>
-      <td>Loss</td>
-      <td>Smooth L1</td>
-      <td>Masked Smooth L1</td>
+      <td style="text-align: left">Curvas a izquierda</td>
+      <td style="text-align: right">35,2 %</td>
     </tr>
     <tr>
-      <td>Batch size</td>
-      <td>32</td>
-      <td>32</td>
+      <td style="text-align: left">Curvas a derecha</td>
+      <td style="text-align: right">35,4 %</td>
     </tr>
     <tr>
-      <td>Optimizador</td>
-      <td>AdamW</td>
-      <td>AdamW</td>
+      <td style="text-align: left">Sobremuestreo</td>
+      <td style="text-align: right">No</td>
     </tr>
     <tr>
-      <td>Selección del modelo</td>
-      <td>RMSE steering</td>
-      <td>ADE</td>
-    </tr>
-    <tr>
-      <td>Control lateral</td>
-      <td>Directo</td>
-      <td>Pure Pursuit</td>
+      <td style="text-align: left">Mapa de evaluación</td>
+      <td style="text-align: right">Town02</td>
     </tr>
   </tbody>
 </table>
 
-<h2 id="e01--fastvit-sa12-end-to-end">E01 — FastViT-SA12 End-to-End</h2>
+<p>También se eliminó el sobremuestreo, de manera que cada imagen se utiliza una sola vez por época.</p>
 
-<p>El modelo recibe imágenes RGB redimensionadas a 256 × 256 píxeles, sin recorte y con normalización ImageNet.</p>
+<p>Del trabajo de Daniel se incorporó un cabezal que conserva la información espacial de la imagen BEV y una función de pérdida que da mayor importancia al error lateral y a los waypoints cercanos al vehículo.</p>
 
-<p>Aunque la red fue entrenada para predecir steering y throttle, durante la evaluación solo se utiliza el steering predicho, manteniendo un throttle constante de 0,25.</p>
+<p>Con estos cambios se entrenaron dos arquitecturas, FastViT-SA12 (V2I) y ResNet-18 (V2J), utilizando el mismo dataset y las mismas condiciones de entrenamiento.</p>
 
-<p>La prueba se realizó en Town02, spawn 7, con una frecuencia de simulación de 20 Hz y de control de 10 Hz.</p>
+<h3 id="primeros-resultados-online">Primeros resultados online</h3>
+
+<p>Los resultados fueron bastante positivos. Ambos modelos consiguieron completar el circuito exterior de Town02 sin colisiones, algo que no se había logrado con los entrenamientos anteriores.</p>
+
+<p>Una posible explicación de esta mejora es la combinación de un dataset con muestras más representativas, un cabezal que conserva la información espacial y una función de pérdida mejor orientada al seguimiento del carril.</p>
 
 <figure class="half">
-  <img src="http://localhost:4000/assets/images/week110/FASTVIT_end2end.png" alt="Trayectoria E01" style="width:75%" />
-  <figcaption>Trayectoria del modelo FastViT-SA12 End-to-End en Town02.</figcaption>
+  <img src="http://localhost:4000/assets/images/week110/resNet_metrics.png" alt="ResNet-18 en Town02" style="width:49%" />
+  <img src="http://localhost:4000/assets/images/week110/fastViT_metrics.png" alt="FastViT-SA12 en Town02" style="width:49%" />
+  <figcaption>Trayectorias y métricas obtenidas en BehaviorMetrics. ResNet-18 (izquierda) y FastViT-SA12 (derecha) completan el circuito exterior de Town02 sin colisiones.</figcaption>
 </figure>
 
-<h2 id="e03--fastvit-sa12-bev-wp9-con-pure-pursuit">E03 — FastViT-SA12 BEV-WP9 con Pure Pursuit</h2>
+<p>Con estos resultados se consiguió el primer objetivo de la semana. El siguiente paso fue evaluar la capacidad de recuperación de ambos modelos mediante las pruebas de robustez T0–T4.</p>
 
-<p>En este modelo, las imágenes RGB se transforman mediante IPM para obtener una representación BEV de 256 × 256 píxeles, con un rango longitudinal de 2 a 22 metros y lateral de ±10 metros.</p>
+<h3 id="pruebas-de-robustez">Pruebas de robustez</h3>
 
-<p>La red predice nueve waypoints entre 4 y 20 metros, separados cada 2 metros. Estos puntos se utilizan como referencia para Pure Pursuit, con un lookahead de 6 metros.</p>
+<p>Se realizaron las primeras pruebas utilizando BehaviorMetrics, manteniendo la predicción de waypoints y el controlador Pure Pursuit.</p>
 
-<p>La prueba se realizó en Town02, spawn 18, manteniendo el mismo throttle y las mismas frecuencias de simulación y control de E01.</p>
-
-<figure class="half">
-  <img src="http://localhost:4000/assets/images/week110/fastvit_BEVWP9.png" alt="Trayectoria E03" style="width:75%" />
-  <figcaption>Trayectoria del modelo FastViT-SA12 BEV-WP9 con Pure Pursuit en Town02.</figcaption>
-</figure>
-
-<h2 id="resultados-en-behaviormetrics">Resultados en BehaviorMetrics</h2>
+<h4 id="fastvit-sa12-v2i">FastViT-SA12 (V2I)</h4>
 
 <table>
   <thead>
     <tr>
-      <th>Métrica</th>
-      <th style="text-align: right">E01 — End-to-End</th>
-      <th style="text-align: right">E03 — BEV-WP9</th>
+      <th style="text-align: left">Test</th>
+      <th style="text-align: center">N (ok)</th>
+      <th style="text-align: right">Success (%)</th>
+      <th style="text-align: right">Collisions</th>
+      <th style="text-align: right">Lane Inv. Broken</th>
+      <th style="text-align: right">Lane Inv. NONE</th>
+      <th style="text-align: right">Speed (km/h)</th>
+      <th style="text-align: right">Lat. Error (m)</th>
+      <th style="text-align: right">Dist. Mean / Max (m)</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>Spawn</td>
-      <td style="text-align: right">7</td>
-      <td style="text-align: right">18</td>
+      <td style="text-align: left">T0 – Nominal</td>
+      <td style="text-align: center">3 (3)</td>
+      <td style="text-align: right"><strong>100</strong></td>
+      <td style="text-align: right">0.00</td>
+      <td style="text-align: right">19.67</td>
+      <td style="text-align: right">10.00</td>
+      <td style="text-align: right">17.95</td>
+      <td style="text-align: right">0.366</td>
+      <td style="text-align: right">754.31 / 754.54</td>
     </tr>
     <tr>
-      <td>Tiempo simulado (s)</td>
-      <td style="text-align: right">55,20</td>
-      <td style="text-align: right">95,55</td>
+      <td style="text-align: left">T1 – Offsets</td>
+      <td style="text-align: center">5 (5)</td>
+      <td style="text-align: right"><strong>100</strong></td>
+      <td style="text-align: right">0.00</td>
+      <td style="text-align: right">22.00</td>
+      <td style="text-align: right">11.20</td>
+      <td style="text-align: right">17.95</td>
+      <td style="text-align: right">0.423</td>
+      <td style="text-align: right">750.52 / 750.71</td>
     </tr>
     <tr>
-      <td>Distancia recorrida (m)</td>
-      <td style="text-align: right">251,43</td>
-      <td style="text-align: right">448,94</td>
+      <td style="text-align: left">T2 – Random</td>
+      <td style="text-align: center">3 (3)</td>
+      <td style="text-align: right"><strong>100</strong></td>
+      <td style="text-align: right">0.00</td>
+      <td style="text-align: right">23.67</td>
+      <td style="text-align: right">9.33</td>
+      <td style="text-align: right">17.95</td>
+      <td style="text-align: right">0.370</td>
+      <td style="text-align: right">757.42 / 758.97</td>
     </tr>
     <tr>
-      <td>Distancia efectiva (m)</td>
-      <td style="text-align: right">172,00</td>
-      <td style="text-align: right">382,50</td>
+      <td style="text-align: left">T3 – Initial Speed</td>
+      <td style="text-align: center">3 (2)</td>
+      <td style="text-align: right">66.67*</td>
+      <td style="text-align: right">0.00</td>
+      <td style="text-align: right">—</td>
+      <td style="text-align: right">—</td>
+      <td style="text-align: right">—</td>
+      <td style="text-align: right">—</td>
+      <td style="text-align: right">—</td>
     </tr>
     <tr>
-      <td>Velocidad media (km/h)</td>
-      <td style="text-align: right">16,39</td>
-      <td style="text-align: right">16,91</td>
+      <td style="text-align: left">T4 – Soft</td>
+      <td style="text-align: center">3 (2)</td>
+      <td style="text-align: right">66.67*</td>
+      <td style="text-align: right">0.00</td>
+      <td style="text-align: right">—</td>
+      <td style="text-align: right">—</td>
+      <td style="text-align: right">—</td>
+      <td style="text-align: right">—</td>
+      <td style="text-align: right">—</td>
     </tr>
     <tr>
-      <td>Velocidad máxima (km/h)</td>
-      <td style="text-align: right">17,69</td>
-      <td style="text-align: right">17,69</td>
-    </tr>
-    <tr>
-      <td>Desviación media (m)</td>
-      <td style="text-align: right">0,731</td>
-      <td style="text-align: right">0,650</td>
-    </tr>
-    <tr>
-      <td>Invasiones de carril</td>
-      <td style="text-align: right">17</td>
-      <td style="text-align: right">18</td>
-    </tr>
-    <tr>
-      <td>Invasiones/km</td>
-      <td style="text-align: right">98,84</td>
-      <td style="text-align: right">47,06</td>
-    </tr>
-    <tr>
-      <td>Colisiones</td>
-      <td style="text-align: right">1</td>
-      <td style="text-align: right">1</td>
-    </tr>
-    <tr>
-      <td>Colisiones/km</td>
-      <td style="text-align: right">5,81</td>
-      <td style="text-align: right">2,61</td>
-    </tr>
-    <tr>
-      <td>Suddenness steering</td>
-      <td style="text-align: right">0,003977</td>
-      <td style="text-align: right">0,003295</td>
+      <td style="text-align: left">T4 – Strong</td>
+      <td style="text-align: center">4 (0)</td>
+      <td style="text-align: right">0</td>
+      <td style="text-align: right">—</td>
+      <td style="text-align: right">—</td>
+      <td style="text-align: right">—</td>
+      <td style="text-align: right">—</td>
+      <td style="text-align: right">—</td>
+      <td style="text-align: right">—</td>
     </tr>
   </tbody>
 </table>
 
-<p>En estas pruebas, E03 recorrió un 78,6 % más de distancia, con una reducción del 11,1 % en la desviación media de posición y del 17,2 % en la brusquedad del steering. Ambos recorridos finalizaron por colisión y se realizaron desde diferentes posiciones iniciales.</p>
-
-<h3 id="latencia-del-pipeline-bev-wp9">Latencia del pipeline BEV-WP9</h3>
+<h4 id="resnet-18-v2j">ResNet-18 (V2J)</h4>
 
 <table>
   <thead>
     <tr>
-      <th>Etapa</th>
-      <th style="text-align: right">Latencia media</th>
+      <th style="text-align: left">Test</th>
+      <th style="text-align: center">N (ok)</th>
+      <th style="text-align: right">Success (%)</th>
+      <th style="text-align: right">Collisions</th>
+      <th style="text-align: right">Lane Inv. Broken</th>
+      <th style="text-align: right">Lane Inv. NONE</th>
+      <th style="text-align: right">Speed (km/h)</th>
+      <th style="text-align: right">Lat. Error (m)</th>
+      <th style="text-align: right">Dist. Mean / Max (m)</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>IPM</td>
-      <td style="text-align: right">0,91 ms</td>
+      <td style="text-align: left">T0 – Nominal</td>
+      <td style="text-align: center">3 (3)</td>
+      <td style="text-align: right"><strong>100</strong></td>
+      <td style="text-align: right">0.00</td>
+      <td style="text-align: right">14.33</td>
+      <td style="text-align: right">12.00</td>
+      <td style="text-align: right">17.95</td>
+      <td style="text-align: right">0.427</td>
+      <td style="text-align: right">750.12 / 750.22</td>
     </tr>
     <tr>
-      <td>FastViT-SA12</td>
-      <td style="text-align: right">6,69 ms</td>
+      <td style="text-align: left">T1 – Offsets</td>
+      <td style="text-align: center">5 (5)</td>
+      <td style="text-align: right"><strong>100</strong></td>
+      <td style="text-align: right">0.20**</td>
+      <td style="text-align: right">18.00</td>
+      <td style="text-align: right">12.60</td>
+      <td style="text-align: right">17.94</td>
+      <td style="text-align: right">0.433</td>
+      <td style="text-align: right">750.49 / 765.68</td>
     </tr>
     <tr>
-      <td>Pure Pursuit</td>
-      <td style="text-align: right">0,23 ms</td>
+      <td style="text-align: left">T2 – Random</td>
+      <td style="text-align: center">3 (0)</td>
+      <td style="text-align: right">0</td>
+      <td style="text-align: right">—</td>
+      <td style="text-align: right">—</td>
+      <td style="text-align: right">—</td>
+      <td style="text-align: right">—</td>
+      <td style="text-align: right">—</td>
+      <td style="text-align: right">—</td>
     </tr>
     <tr>
-      <td>Pipeline completo</td>
-      <td style="text-align: right">8,73 ms</td>
+      <td style="text-align: left">T3 – Initial Speed</td>
+      <td style="text-align: center">2 (2)</td>
+      <td style="text-align: right"><strong>100</strong></td>
+      <td style="text-align: right">0.00</td>
+      <td style="text-align: right">14.00</td>
+      <td style="text-align: right">13.00</td>
+      <td style="text-align: right">20.69</td>
+      <td style="text-align: right">0.425</td>
+      <td style="text-align: right">750.12 / 750.12</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">T4 – Soft</td>
+      <td style="text-align: center">3 (3)</td>
+      <td style="text-align: right"><strong>100</strong></td>
+      <td style="text-align: right">0.00</td>
+      <td style="text-align: right">17.00</td>
+      <td style="text-align: right">18.33</td>
+      <td style="text-align: right">17.95</td>
+      <td style="text-align: right">0.383</td>
+      <td style="text-align: right">749.96 / 750.00</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">T4 – Strong</td>
+      <td style="text-align: center">3 (0)</td>
+      <td style="text-align: right">0</td>
+      <td style="text-align: right">—</td>
+      <td style="text-align: right">—</td>
+      <td style="text-align: right">—</td>
+      <td style="text-align: right">—</td>
+      <td style="text-align: right">—</td>
+      <td style="text-align: right">—</td>
     </tr>
   </tbody>
 </table>
 
-<p>Durante la evaluación de E03 se realizaron 955 inferencias a una frecuencia simulada de 10 Hz, sin predicciones inválidas ni saturaciones de steering.</p>
+<p><em>Las métricas de conducción corresponden a las ejecuciones exitosas.</em></p>
+
+<p>* Ejecuciones reconocidas como exitosas mediante la verificación geométrica de las trayectorias. Sus métricas completas están pendientes de recalcular.</p>
+
+<p>** Colisión registrada después de alcanzar la meta debido a un problema en el mecanismo de finalización.</p>
+
+<h3 id="comparación-preliminar">Comparación preliminar</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Test</th>
+      <th style="text-align: right">FastViT-SA12</th>
+      <th style="text-align: right">ResNet-18</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">T0 – Nominal</td>
+      <td style="text-align: right">100 % (3/3)</td>
+      <td style="text-align: right">100 % (3/3)</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">T1 – Offsets</td>
+      <td style="text-align: right">100 % (5/5)</td>
+      <td style="text-align: right">100 % (5/5)</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">T2 – Random</td>
+      <td style="text-align: right">100 % (3/3)</td>
+      <td style="text-align: right">0 % (0/3)</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">T3 – Initial Speed</td>
+      <td style="text-align: right">66.67 % (2/3)</td>
+      <td style="text-align: right">100 % (2/2)</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">T4 – Soft</td>
+      <td style="text-align: right">66.67 % (2/3)</td>
+      <td style="text-align: right">100 % (3/3)</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">T4 – Strong</td>
+      <td style="text-align: right">0 % (0/4)</td>
+      <td style="text-align: right">0 % (0/3)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>En condiciones nominales, FastViT presenta un menor error lateral, mientras que ResNet-18 registra menos invasiones de carril.</p>
+
+<p>En las pruebas de robustez se observa un comportamiento diferente entre ambas arquitecturas. FastViT obtiene mejores resultados iniciales en T2, mientras que ResNet-18 responde bien ante las perturbaciones suaves. Ninguno de los dos modelos consiguió completar el circuito con perturbaciones fuertes.</p>
+
+<p>Durante estas pruebas también se detectaron problemas con el indicador <code class="language-plaintext highlighter-rouge">goal_reached</code>, ya que algunas ejecuciones completaron físicamente el circuito, pero no fueron reconocidas como exitosas.</p>
+
+<p>Por este motivo, los resultados de robustez todavía son preliminares y es necesario verificar el funcionamiento del mecanismo de finalización antes de realizar una comparación definitiva.</p>
+
+<h3 id="próximos-pasos">Próximos pasos</h3>
+
+<ul>
+  <li>Verificar el reconocimiento de la llegada al TargetPoint y el cálculo de Successful Runs.</li>
+  <li>Completar las pruebas de robustez T0–T4 y aumentar el número de repeticiones.</li>
+  <li>Entrenar nuevamente un modelo end-to-end de control directo, aprovechando las mejoras introducidas en la selección y distribución del dataset.</li>
+  <li>Comparar el control directo con la predicción de waypoints bajo las mismas condiciones experimentales.</li>
+</ul>
 
         
       </section>
@@ -596,6 +672,8 @@
       <a href="/tags/#ipm" class="page__taxonomy-item p-category" rel="tag">IPM</a><span class="sep">, </span>
     
       <a href="/tags/#pure-pursuit" class="page__taxonomy-item p-category" rel="tag">Pure Pursuit</a><span class="sep">, </span>
+    
+      <a href="/tags/#resnet-18" class="page__taxonomy-item p-category" rel="tag">ResNet-18</a><span class="sep">, </span>
     
       <a href="/tags/#waypoint-prediction" class="page__taxonomy-item p-category" rel="tag">Waypoint Prediction</a>
     
@@ -631,7 +709,7 @@
     <h4 class="page__share-title">Share on</h4>
   
 
-  <a href="https://twitter.com/intent/tweet?text=Week+110%3A+FastViT-SA12+en+BehaviorMetrics%3A+control+directo+y+predicci%C3%B3n+de+waypoints%20http%3A%2F%2Flocalhost%3A4000%2Fweekly%2520log%2Fweek110%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="Share on Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+  <a href="https://twitter.com/intent/tweet?text=Week+110%3A+Mejora+del+dataset+y+conducci%C3%B3n+aut%C3%B3noma+mediante+predicci%C3%B3n+de+waypoints%20http%3A%2F%2Flocalhost%3A4000%2Fweekly%2520log%2Fweek110%2F" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="Share on Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
 
   <a href="https://www.facebook.com/sharer/sharer.php?u=http%3A%2F%2Flocalhost%3A4000%2Fweekly%2520log%2Fweek110%2F" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="Share on Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
 
